@@ -1,0 +1,8 @@
+# 忽略课件源文、临时截图与缓存
+reference/
+preview/
+tests/
+__pycache__/
+*.pyc
+preview*.png
+data/demo.json

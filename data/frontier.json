@@ -1,0 +1,797 @@
+{
+  "lectures": [],
+  "nodes": [
+    {
+      "id": "F-agent-interop",
+      "name": "智能体互操作协议",
+      "aliases": [
+        "Agent Interoperability",
+        "Agent Protocol Stack"
+      ],
+      "type": "concept",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第7讲 1.3 从厂商接口到开放协议",
+        "关联第7讲 五 编排：多智能体的收益与代价"
+      ],
+      "summary": "让不同厂商、不同框架的智能体互相发现、委派任务并交换结果的协议层。",
+      "explanation": "第7讲把工具调用讲到了 MCP：一个智能体如何安全地接到工具、数据和资源上。多智能体系统里还有第二种连接——智能体与智能体之间。两者的问题不同：接工具要解决能力声明与权限，接另一个智能体还要解决身份、任务生命周期、长任务进度回传，以及在不暴露内部记忆和工具的前提下协作。因此 2025 年之后协议层分成两层：工具层用 MCP，代理层用 A2A 一类开放协议。分清这两层，是判断一个「多智能体系统」到底是跨厂商协作，还是同一个进程里的角色扮演的前提。",
+      "why": "第7讲只覆盖了工具层，缺了代理层这一半，学生容易把 MCP 当成万能协议。",
+      "example": "一家公司的客服智能体把「改签机票」整个子任务委派给航空公司的智能体，双方不需要共享内部提示词与数据库。",
+      "keyPoints": [
+        "工具层（MCP）解决「智能体→工具」；代理层（A2A）解决「智能体→智能体」，官方文档明确把两者写成互补而非替代。",
+        "代理层要求对端保持不透明：只交换任务与产物，不交换内部记忆、工具清单与私有逻辑。",
+        "MCP 已在第7讲 1.3 节系统讲过，本节不重复其角色划分与传输细节。",
+        "协议只规定消息与能力声明，不规定任务语义，因此同一操作在不同实现上的行为仍可能不一致。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "认为有了 MCP 就不需要代理间协议：MCP 的服务器不是对等智能体，无法承担任务委派与进度回传。"
+      ],
+      "limitations": [
+        "协议保证可连接，不保证可信任；身份、授权与责任归属仍需另一层机制。"
+      ],
+      "difficulty": 1,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Agent2Agent (A2A) Protocol — 官方文档",
+          "url": "https://a2a-protocol.org/latest",
+          "date": "2026-11-29"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "智能体",
+        "协议",
+        "关联第7讲"
+      ]
+    },
+    {
+      "id": "F-a2a",
+      "name": "Agent2Agent（A2A）协议",
+      "aliases": [
+        "A2A",
+        "Agent2Agent Protocol"
+      ],
+      "type": "method",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第7讲 五 编排：多智能体的收益与代价"
+      ],
+      "summary": "由 Google 发起、现由 Linux 基金会生态托管的开放协议，规定智能体之间如何委派任务。",
+      "explanation": "A2A 把一次跨智能体协作拆成可检查的对象：每个智能体发布一份「代理卡」说明自身能力与接入点；调用方以「任务」为单位发起请求，任务带状态（已提交、进行中、需要补充输入、完成、失败），长任务通过流式更新回传进度与中间产物。它建在通用的 HTTP/JSON-RPC 传输上，不要求双方使用同一框架。设计目标是不透明协作：对端只看到任务与产物，看不到内部提示词、工具与记忆。",
+      "why": "第7讲讲的是「一个智能体怎么用工具」，没有讲「两个智能体怎么分工」，而后者决定了多智能体系统能否跨组织。",
+      "example": "总包智能体把「审一份合同」拆给法律智能体，法律智能体按任务状态回传「需要补充条款」，总包再向用户追问。",
+      "keyPoints": [
+        "核心对象是代理卡与任务，而不是函数调用：协作粒度从一次调用提升到一个有状态的长任务。",
+        "官方定位是 agent-to-agent 的「公共互联网」，与 MCP 的 agent-to-tool 分工并存。",
+        "不透明性既是安全设计，也是可审计性的代价：调用方看不到对端如何得出结论。",
+        "规范已到 v1.0 并有多种语言 SDK；采用仍集中在少数平台，缺少公开的跨厂商大规模互通实测。"
+      ],
+      "prerequisites": [
+        "F-agent-interop"
+      ],
+      "misconceptions": [
+        "把 A2A 当成 MCP 的升级版：两者解决不同层的问题，不能相互替代。"
+      ],
+      "limitations": [
+        "任务语义与质量责任留在实现侧，协议本身不提供正确性保证。"
+      ],
+      "difficulty": 2,
+      "status": "current",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Agent2Agent (A2A) Protocol — 官方文档",
+          "url": "https://a2a-protocol.org/latest",
+          "date": "2026-11-29"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "协议",
+        "多智能体",
+        "关联第7讲"
+      ]
+    },
+    {
+      "id": "F-world-model",
+      "name": "世界模型",
+      "aliases": [
+        "World Model",
+        "World Simulator"
+      ],
+      "type": "concept",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第10讲 五 视频生成",
+        "关联第8讲 六 感知的边界：信息在，读不出"
+      ],
+      "summary": "能预测「世界下一步会怎样」、并随动作改变的生成式环境模型。",
+      "explanation": "世界模型学的是环境的状态转移：给定当前观测和动作，预测下一帧或下一状态。它与视频生成的区别在于「可被动作干预」——输入不只是提示词，还有移动、抓取这类动作，输出必须对该动作作出因果一致的反应。2026 年一个有用的划分是按用途分成渲染器、模拟器、规划器三类：渲染器追求看起来真，模拟器追求物理与几何自洽，规划器追求能替智能体预演后果。三者对数据与评测的要求不同，混为一谈会导致用画质指标去评价一个本该用任务成功率评价的系统。",
+      "why": "课程把生成模型讲成「从噪声到样本」，没有讲「从动作到下一状态」这条线，而它是具身智能与空间智能共同的底座。",
+      "example": "在生成的厨房里把杯子推到桌边，杯子应当掉落；模型若让杯子停在半空，说明它学的是画面相关性而不是状态转移。",
+      "keyPoints": [
+        "判据是动作条件下的因果一致性，不是画面清晰度。",
+        "按用途分为渲染器、模拟器、规划器，评测口径各不相同。",
+        "主流路线用逐帧自回归生成，不显式建三维表示；一致性靠规模涌现，而非几何约束。",
+        "可作为智能体的训练环境，但现有系统只能维持数分钟一致，且难以模拟多个独立智能体的互动。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "把世界模型等同于视频生成模型：不能接受动作输入并保持一致反应的，只是视频生成。"
+      ],
+      "limitations": [
+        "长时间一致性与物理正确性都未解决；生成本身的算力开销很高。"
+      ],
+      "difficulty": 2,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "A Functional Taxonomy of World Models",
+          "url": "https://worldlabs.ai/blog/taxonomy-of-world-models",
+          "date": "2026-06-03"
+        },
+        {
+          "title": "Genie 3: A new frontier for world models",
+          "url": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/",
+          "date": "2025-08-05"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "世界模型",
+        "具身",
+        "关联第10讲",
+        "关联第8讲"
+      ]
+    },
+    {
+      "id": "F-genie3",
+      "name": "Genie 3",
+      "aliases": [
+        "Genie 3 世界模型"
+      ],
+      "type": "model",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第10讲 五 视频生成"
+      ],
+      "summary": "DeepMind 2025 年发布的实时交互世界模型，可从文本生成可导航的 720p 环境。",
+      "explanation": "Genie 3 接收文本提示生成一个可键盘导航的环境，以 24 帧每秒实时输出 720p 画面，并在数分钟内保持场景一致：离开再返回，之前的改动仍在。它不建显式三维模型，而是把「渲染世界」变成「预测下一帧」，因此可以直接继承视频生成与语言模型的规模化经验。DeepMind 把它定位为智能体训练环境：策略可以在大量生成场景里试错，再迁移到真实世界。",
+      "why": "它是「世界模型」从概念变成可交互系统的公开样本，能让学生看到这条路线目前能做什么、不能做什么。",
+      "example": "在火山地形场景里操控一辆轮式机器人绕过熔岩池，用于具身导航策略的压力测试。",
+      "keyPoints": [
+        "实时（24 fps）、720p、数分钟一致性，是相对前代的关键指标。",
+        "支持「可提示的世界事件」：对话中改变天气、加入物体，用于反事实测试。",
+        "已接入 SIMA 智能体做长程具身任务研究，但只向少量研究者开放预览，无公开权重。",
+        "官方承认的边界：动作空间有限、多智能体互动难模拟、数分钟后一致性下降、文字渲染弱。"
+      ],
+      "prerequisites": [
+        "F-world-model"
+      ],
+      "misconceptions": [
+        "把演示视频当成可部署的仿真器：它不提供精确物理量，也不能替代数字孪生。"
+      ],
+      "limitations": [
+        "闭源预览、时长与动作空间受限，无法作为可复现的实验平台。"
+      ],
+      "difficulty": 2,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Genie 3: A new frontier for world models",
+          "url": "https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/",
+          "date": "2025-08-05"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "世界模型",
+        "生成式环境",
+        "关联第10讲"
+      ]
+    },
+    {
+      "id": "F-spatial-intelligence",
+      "name": "空间智能",
+      "aliases": [
+        "Spatial Intelligence"
+      ],
+      "type": "concept",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第8讲 〇 问题的定位：一张图进入语言模型",
+        "关联第10讲 六 三维与可控生成"
+      ],
+      "summary": "理解、推理并在三维空间中行动的能力，被提出为语言智能之外的下一站。",
+      "explanation": "李飞飞 2025 年 11 月的长文把智能分成「说话的智能」与「做事的智能」：前者以词为单位，后者以像素与体素为单位。空间智能指感知三维结构、理解物体间的空间关系、预测场景变化并据此行动。它不是一个新模态，而是把感知、生成与行动接起来的一条路线，世界模型被当作实现它的核心构件。同月 World Labs 的 Marble 把这条路线做成产品：从一张图或一段视频生成可下载、可编辑的持久三维场景。",
+      "why": "课程的多模态一讲停在「读图」，没有交代「在三维里行动」这条独立的能力线。",
+      "example": "仓库机器人绕开不断变化的货堆重新规划路径，而不是被挡住就停下。",
+      "keyPoints": [
+        "主张空间智能是独立能力线，而不是多模态的一个分支。",
+        "世界模型被当作实现手段：生成性、多模态、可交互三项能力缺一不可。",
+        "Marble 生成的是持久、可导出的三维场景（高斯泼溅、网格、视频），与逐帧实时生成是不同路线。",
+        "该主张仍是研究纲领：三维生成的细节保真度与物理正确性都还在早期。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "把空间智能等同于三维生成：生成场景只是其中一环，行动与推理才是目标。"
+      ],
+      "limitations": [
+        "路线判断主要来自提出者本人，缺少独立评测；商用产品的生成质量仍不稳定。"
+      ],
+      "difficulty": 1,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "From Words to Worlds: Spatial Intelligence is AI's Next Frontier",
+          "url": "https://drfeifei.substack.com/p/from-words-to-worlds-spatial-intelligence",
+          "date": "2025-11-10"
+        },
+        {
+          "title": "Marble: A Multimodal World Model",
+          "url": "https://worldlabs.ai/blog/marble-world-model",
+          "date": "2025-11-12"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "空间智能",
+        "世界模型",
+        "关联第8讲",
+        "关联第10讲"
+      ]
+    },
+    {
+      "id": "F-vla",
+      "name": "视觉-语言-动作模型（VLA）",
+      "aliases": [
+        "VLA",
+        "Vision-Language-Action Model",
+        "π0.5"
+      ],
+      "type": "method",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第8讲 一 对齐：把视觉投进语言空间",
+        "关联第7讲 〇 问题的定位：从生成到动作"
+      ],
+      "summary": "把视觉观测与语言指令直接映射成机器人动作序列的模型。",
+      "explanation": "VLA 在视觉语言模型上加一个动作输出头：输入相机图像和一句指令，输出未来一小段关节或末端动作。它把机器人控制从「分模块写规划器」变成「端到端学一个策略」，从而能复用网络数据里的常识。难点不在拟合训练环境，而在开放世界泛化：新房子、新物体、新布局。π0.5 的做法是异构数据协同训练——其他机器人的数据、网络图文数据、人类分步指令、语义子任务标注一起训，再在目标机器人上后训练。",
+      "why": "课程把「动作」交给了第7讲的文本工具调用，没有讲连续动作这一侧，而它才是机器人落地的主路径。",
+      "example": "对一台轮式机械臂说「把厨房收拾干净」，模型先输出子任务「拿起盘子」，再输出一秒 50 步的连续动作。",
+      "keyPoints": [
+        "两层节奏：高层用语言输出子任务，低层用流匹配输出连续动作块，约 50 Hz 控制。",
+        "π0.5 自报在未见过家庭的分布外子任务上跟随率与成功率均约 94%，属厂商自评、非独立基准。",
+        "消融显示其他机器人数据不可替代：去掉后分布外跟随率从 94% 降到 33%。",
+        "约 100 个训练环境即可接近直接用目标环境训练的基线，说明数据多样性比单环境数据量更关键。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "认为 VLA 就是加动作 token 的大模型：动作的时序精度与控制频率带来的工程问题才是主体。"
+      ],
+      "limitations": [
+        "仍经常失败，长程任务需人工监督；成功率是自报数字，跨实验室复现困难。"
+      ],
+      "difficulty": 2,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "π0.5: a VLA with Open-World Generalization",
+          "url": "https://www.physicalintelligence.company/blog/pi05",
+          "date": "2025-04-22"
+        },
+        {
+          "title": "π0.5: A Vision-Language-Action Model with Open-World Generalization (arXiv:2504.16054)",
+          "url": "https://arxiv.org/abs/2504.16054",
+          "date": "2025-04-22"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "具身智能",
+        "机器人",
+        "关联第8讲",
+        "关联第7讲"
+      ]
+    },
+    {
+      "id": "F-ai4science",
+      "name": "AI for Science",
+      "aliases": [
+        "AI4Science",
+        "科学智能"
+      ],
+      "type": "application",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第5讲 七 慢思考解决不了什么"
+      ],
+      "summary": "把模型接进科学工作流，用于预测结构、搜索候选与发现算法。",
+      "explanation": "AI for Science 不是「用 AI 写论文」，而是把模型放到科学流程的某一环上，并让这一环有可验证的判据：结构预测对实验结构，算法搜索对基准或形式证明，材料筛选对后续实验。它的共同结构是「生成候选 + 廉价验证 + 迭代」，验证器是否可靠决定了这条路能走多远。两条代表路线是判别式预测（AlphaFold 3，直接给出复合物结构）与可验证搜索（AlphaEvolve，演化式改写代码，由自动评测器打分）。",
+      "why": "十讲都在讲通用能力，没有讲「接上验证器之后模型能做什么」这一应用面，而它是最早产生可复用科学结果的领域。",
+      "example": "AlphaEvolve 找到 4×4 复矩阵乘法只需 48 次标量乘法的算法，改进 Strassen 1969 年的结果。",
+      "keyPoints": [
+        "共同结构是生成候选、自动验证、迭代，验证器的可靠性是能力上限。",
+        "两条代表路线的分工：AlphaFold 3 用数据拟合直接预测结构（论文自报对相互作用类任务至少改进 50%）；AlphaEvolve 用自动评测器搜索代码，在 50 多个开放数学问题上约 75% 复现已知最优、20% 改进已有下界。",
+        "AlphaEvolve 在 50 多个开放数学问题上约 75% 复现已知最优、20% 改进已有下界。",
+        "落地价值常出现在工程侧：AlphaEvolve 发现的启发式在 Google 数据中心回收约 0.7% 的全球算力。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "把 AI4S 当成自动化科研：它替代的是流程中可验证的一环，提出问题与设计实验仍在人。"
+      ],
+      "limitations": [
+        "依赖可靠验证器；验证昂贵的领域（如湿实验）无法闭环，收益被实验周期限制。"
+      ],
+      "difficulty": 2,
+      "status": "current",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3 (Nature)",
+          "url": "https://www.nature.com/articles/s41586-024-07487-w",
+          "date": "2024-05-08"
+        },
+        {
+          "title": "AlphaEvolve: A Gemini-powered coding agent for designing advanced algorithms",
+          "url": "https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/",
+          "date": "2025-05-14"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "科学发现",
+        "应用",
+        "关联第5讲"
+      ]
+    },
+    {
+      "id": "F-alphafold3",
+      "name": "AlphaFold 3",
+      "aliases": [
+        "AlphaFold3"
+      ],
+      "type": "model",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第5讲 七 慢思考解决不了什么"
+      ],
+      "summary": "把结构预测从蛋白质扩展到多类生物分子复合物的统一模型。",
+      "explanation": "AlphaFold 2 解决的是「从氨基酸序列预测蛋白质三维结构」；AlphaFold 3 把范围扩到蛋白质与核酸、小分子、离子、修饰残基的复合物，并改用扩散模块直接预测原子坐标，减少对手工化学规则的依赖。它同时给出置信度分数，让实验者判断哪些预测值得去验证。论文报告对蛋白质与其他分子相互作用的预测比现有专用工具至少改进 50%，部分类别精度提高一倍。",
+      "why": "它是 AI for Science 最常被引用的案例，也是「预测 + 置信度 + 实验验证」这套工作流的样板。",
+      "example": "预测一个候选小分子与靶点蛋白结合后的复合物结构，用于在湿实验之前筛掉明显不合适的分子。",
+      "keyPoints": [
+        "统一框架覆盖蛋白质、核酸、小分子、离子与修饰残基。",
+        "用扩散头直接输出原子坐标，是相对 AlphaFold 2 的主要架构变化。",
+        "论文自报的边界：约 4.4% 的结构手性错误，螺旋等二级结构出现「幻觉」式减少。",
+        "服务端开放但完整代码未公开，商用与可复现性受限。"
+      ],
+      "prerequisites": [
+        "F-ai4science"
+      ],
+      "misconceptions": [
+        "把预测结构当成实验结构：它是待验证的假设，置信度低的部分需要实验确认。"
+      ],
+      "limitations": [
+        "给出静态结构、单一构象，对构象变化与结合动力学没有回答。"
+      ],
+      "difficulty": 2,
+      "status": "current",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3 (Nature)",
+          "url": "https://www.nature.com/articles/s41586-024-07487-w",
+          "date": "2024-05-08"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "结构生物学",
+        "科学发现",
+        "关联第5讲"
+      ]
+    },
+    {
+      "id": "F-mech-interp",
+      "name": "机制可解释性",
+      "aliases": [
+        "Mechanistic Interpretability"
+      ],
+      "type": "concept",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第4讲 六 2024–2026：实测到的失效长什么样",
+        "关联第1讲 〇 起点：一条界线的划定"
+      ],
+      "summary": "把网络内部计算拆成人类可读的特征与回路，解释它为什么给出这个输出。",
+      "explanation": "机制可解释性不只问「哪个输入影响了输出」（那是归因或显著图），而是问「内部哪几步计算产生了这个输出」。它面对的核心障碍是叠加：模型要表达的概念比神经元多，单个神经元因此多义。做法是先训练稀疏编码模型把激活拆成稀疏、可读的特征，再看这些特征如何连成回路。第4讲把稀疏自编码器当过审计工具，但那是把它当检测手段；这里问的是更基础的问题——我们能否真的读懂计算过程。",
+      "why": "课程在审计一节用到 SAE，却没有交代这条研究线的问题、方法与限度，学生容易把工具当成结论。",
+      "example": "模型处理「达拉斯所在州的首府」时，归因图能指出「达拉斯→得州→首府」这条中间特征链，以及模型在输出前就已开始规划后文的押韵词。",
+      "keyPoints": [
+        "核心障碍是叠加与多义：不能用单个神经元当语义单位。",
+        "方法链条：稀疏编码拆特征 → 归因图连回路 → 干预实验验证因果。",
+        "与「把思维链当解释」的区别：链是模型写下的文本，回路是产生输出的计算，两者可以不一致。",
+        "代价高：需要为每层训练转码器，结论还依赖替代模型与原模型的一致性。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "把注意力权重或显著图当成解释：它们只给相关性，不给计算路径。"
+      ],
+      "limitations": [
+        "覆盖范围小、工程成本高；目前主要在少数模型与短提示上验证过。"
+      ],
+      "difficulty": 2,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Circuit Tracing: Revealing Computational Graphs in Language Models",
+          "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+          "date": "2025-03-27"
+        },
+        {
+          "title": "On the Biology of a Large Language Model",
+          "url": "https://transformer-circuits.pub/2025/attribution-graphs/biology.html",
+          "date": "2025-03-27"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "可解释性",
+        "安全",
+        "关联第4讲",
+        "关联第1讲"
+      ]
+    },
+    {
+      "id": "F-attribution-graph",
+      "name": "归因图与电路追踪",
+      "aliases": [
+        "Attribution Graph",
+        "Circuit Tracing",
+        "跨层转码器",
+        "CLT"
+      ],
+      "type": "method",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第4讲 6.3.3 表征层"
+      ],
+      "summary": "用跨层转码器替换 MLP，把一次前向拆成一张带因果权重的特征图。",
+      "explanation": "做法分三步：用跨层转码器把每层 MLP 的输出重写成稀疏特征之和，得到一个可读的「替代模型」；在这个替代模型上计算每个特征对下游特征与输出 logit 的线性贡献，得到有向图；最后回到原模型做干预（抑制某组特征），看输出是否按图预测变化。图的节点是特征、输入词元、重构误差与输出，边是测得的贡献。剪枝后剩下的子图，就是这次回答的最小计算路径。",
+      "why": "它是目前把「黑箱内部」画成可检查结构的最完整工程，也给出了这类方法的验证标准：必须回到原模型做干预。",
+      "example": "在事实回忆案例里，图会显示人名特征先激活、再汇入输出词元，中间夹着一个负责「某州首府」的特征。",
+      "keyPoints": [
+        "跨层转码器让特征之间近似线性作用，归因才有明确的数学定义。",
+        "替代模型只是代理，结论必须回到原模型做扰动验证。",
+        "剪枝是必需的：不剪枝时激活特征太多，图不可读。",
+        "工具已开源，可在开源小模型上复现；大模型上的训练成本仍是门槛。"
+      ],
+      "prerequisites": [
+        "F-mech-interp"
+      ],
+      "misconceptions": [
+        "把图上的边当成「信息流」的事实：它是替代模型上测得的贡献，需干预验证。"
+      ],
+      "limitations": [
+        "重构误差节点会吸收一部分解释；注意力模式被冻结，可能漏掉真实机制。"
+      ],
+      "difficulty": 3,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Circuit Tracing: Revealing Computational Graphs in Language Models",
+          "url": "https://transformer-circuits.pub/2025/attribution-graphs/methods.html",
+          "date": "2025-03-27"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "可解释性",
+        "方法",
+        "关联第4讲"
+      ]
+    },
+    {
+      "id": "F-diffusion-lm",
+      "name": "扩散语言模型",
+      "aliases": [
+        "Diffusion Language Model",
+        "dLLM",
+        "LLaDA",
+        "掩码扩散"
+      ],
+      "type": "method",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第10讲 〇 生成的两条路线",
+        "关联第10讲 一 加噪与去噪"
+      ],
+      "summary": "用逐步去噪而不是逐个 token 预测来生成文本的语言模型。",
+      "explanation": "自回归模型从左到右逐词生成；扩散语言模型先把整段文本的 token 随机替换成掩码（加噪），再让 Transformer 反复预测被掩码的位置、逐步还原（去噪）。因为一次前向可以同时改写多个位置，它能并行解码、双向利用上下文，也绕开了「只能看左边」的限制。LLaDA 用 8B 规模从零训练，报告在上下文学习与指令遵循上接近同规模自回归模型，并在逆序任务上优于 GPT-4o。",
+      "why": "第10讲把扩散讲成图像生成路线，没有讲它在语言上的分支，学生容易以为扩散只能做像素。",
+      "example": "生成一句话时不从左到右写，而是先得到一版满是空位的草稿，再几轮把空位填实、把不合适的词改掉。",
+      "keyPoints": [
+        "加噪是掩码替换，去噪是并行预测掩码位，训练目标是似然下界。",
+        "优势在并行解码与双向条件；代价是解码步数与质量的权衡、缓存方案与现有推理栈不兼容。",
+        "LLaDA 8B 在 15 个基准上整体接近 LLaMA3 8B，说明核心能力不只来自自回归分解。",
+        "能否在超长上下文与工具调用等工程指标上追平，仍缺公开的大规模对比。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "以为扩散语言模型只是把图像扩散套到文本：token 是离散的，加噪必须是掩码或转移矩阵，不能直接加高斯噪声。"
+      ],
+      "limitations": [
+        "推理栈不成熟，缓存与批处理方案与自回归生态不兼容；固定步数带来额外延迟。"
+      ],
+      "difficulty": 3,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Large Language Diffusion Models (arXiv:2502.09992)",
+          "url": "https://arxiv.org/abs/2502.09992",
+          "date": "2025-02-14"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "生成范式",
+        "扩散",
+        "关联第10讲"
+      ]
+    },
+    {
+      "id": "F-ttt",
+      "name": "测试时训练",
+      "aliases": [
+        "Test-Time Training",
+        "TTT",
+        "测试时记忆"
+      ],
+      "type": "method",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第2讲 十 MoE、测试时计算与预算",
+        "关联第6讲 七 记忆：从检索到持久化存储"
+      ],
+      "summary": "在推理阶段继续更新模型参数或记忆模块，而不只是多采几个样本。",
+      "explanation": "第2讲与第5讲的「测试时计算」指推理时多花算力——多采样、搜索、写更长的思维链，权重不变。测试时训练更进一步：推理时用当前输入产生的损失做梯度更新，把信息写进参数或一个可更新的记忆模块。Titans 的做法是给模型加一个神经长期记忆：遇到「出乎意料」（梯度大）的输入就更新记忆权重，同时用遗忘门控制旧信息，从而在超过两百万 token 的检索任务上保持很高召回。它与持续学习是同一问题的两面：怎么在不灾难性遗忘的前提下让模型边用边学。",
+      "why": "课程把「想得久」讲成上下文变长，没有讲「权重在推理时改变」这条分岔，而它直接关系到记忆与个性化。",
+      "example": "模型读一份很长的日志时，把异常模式写进记忆模块的参数，后面遇到同类模式反应更快；会话结束后可选择保留或丢弃。",
+      "keyPoints": [
+        "区别在更新对象：测试时计算改上下文，测试时训练改参数。",
+        "Titans 用梯度范数作为「惊奇度」决定写什么，用动量与权重衰减决定忘什么。",
+        "收益在超长上下文与流式数据上最明显；代价是推理不再是纯前向，批处理与服务调度要重做。",
+        "与持续学习共享核心难题：稳定性与可塑性的权衡，以及旧知识被覆盖。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "把测试时训练等同于在提示里加示例（上下文学习）：后者不改参数。"
+      ],
+      "limitations": [
+        "在线更新带来可复现性、审计与安全风险（注入内容可能被写进权重）；工程栈尚不成熟。"
+      ],
+      "difficulty": 3,
+      "status": "frontier",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Titans: Learning to Memorize at Test Time (arXiv:2501.00663)",
+          "url": "https://arxiv.org/abs/2501.00663",
+          "date": "2024-12-31"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "记忆",
+        "持续学习",
+        "关联第2讲",
+        "关联第6讲"
+      ]
+    },
+    {
+      "id": "F-omni-realtime",
+      "name": "全模态实时交互",
+      "aliases": [
+        "Omni-modal Realtime",
+        "Live API",
+        "原生音频"
+      ],
+      "type": "method",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第8讲 八 另外三种模态：同一套账，不同的密度"
+      ],
+      "summary": "音频、视频、文本在同一会话里双向流式进出，可随时打断的交互形态。",
+      "explanation": "第8讲处理的是「一张图进入语言模型」，属于请求-响应式：输入完整，再生成。实时交互不同：输入是连续的音频与视频流，输出也要边说边生成，用户随时可以打断。工程上的关键是去掉「语音转文字→文本模型→文字转语音」的级联，让模型直接吃音频、直接出音频，从而把延迟压到对话可接受的范围，并保留语调与情绪信息。Gemini Live API 是这一形态的公开接口：长连接、双向流、语音活动检测自动处理打断、会话内可调用工具。",
+      "why": "课程讲了多模态的「理解」，没讲「实时双工」这一形态，而它决定了语音助手、同传与眼镜类设备是否可行。",
+      "example": "戴着 AI 眼镜走路，边拍边问「前面那家店开着吗」，模型在看到画面的同时用语音回答，被打断后立刻改口。",
+      "keyPoints": [
+        "从请求-响应变成持续会话：状态挂在连接上，而不是单次请求里。",
+        "原生音频去掉 ASR/TTS 级联，延迟与语调保留同时改善。",
+        "语音活动检测承担「打断」语义，是产品体验与工程复杂度的交汇点。",
+        "同一会话可混合文本、音频、视频输入并触发工具调用，安全边界比纯文本更难划定。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "把全模态实时交互当成「多模态模型 + 语音转文字」：级联方案在延迟与副语言信息上都有结构性损失。"
+      ],
+      "limitations": [
+        "长会话的上下文管理与计费复杂；实时流让注入攻击与隐私采集的暴露面变大。"
+      ],
+      "difficulty": 2,
+      "status": "current",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Gemini Live API — 官方文档",
+          "url": "https://ai.google.dev/gemini-api/docs/live",
+          "date": "2026-11-29"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "多模态",
+        "实时交互",
+        "关联第8讲"
+      ]
+    },
+    {
+      "id": "F-ai-energy",
+      "name": "AI 能耗与电力约束",
+      "aliases": [
+        "AI Energy Use",
+        "数据中心电力需求"
+      ],
+      "type": "risk",
+      "lecture": 0,
+      "chapters": [
+        "前沿补充",
+        "关联第9讲 〇 问题的定位：一次前向的四个约束"
+      ],
+      "summary": "数据中心用电因 AI 快速上升，成为算力扩张的物理约束之一。",
+      "explanation": "把训练与推理的成本换算成电，会得到一条与算法进步独立的约束：电网接入、发电装机与散热能力都有建设周期，跟不上模型迭代的速度。IEA 2025 年 4 月的特别报告给出基准情形：2024 年全球数据中心用电约 415 TWh（约占全球用电 1.5%），到 2030 年翻倍到约 945 TWh，略高于日本当前全国用电量；其中 AI 专用数据中心的用电预计增长四倍以上。这是情景预测而非既成事实，且与能效改进速度高度相关——报告同时指出单个 AI 任务的能耗在下降。",
+      "why": "第9讲把效率讲成显存、带宽与延迟，没有把电力与电网当成同等量级的约束。",
+      "example": "一个 100 MW 的数据中心，用电量相当于十万户家庭；新建园区常因电网接入排队而延期。",
+      "keyPoints": [
+        "2024 年数据中心约 415 TWh、占全球用电 1.5%；2030 年基准情形约 945 TWh（IEA，2025-04）。",
+        "AI 专用数据中心是增长最快的部分，预计到 2030 年增至四倍以上。",
+        "美国数据中心用电将占 2030 年前新增电力需求的近一半。",
+        "能效与算法改进会压低单位任务能耗，但总量仍由使用规模决定。"
+      ],
+      "prerequisites": [],
+      "misconceptions": [
+        "认为能耗只由模型参数量决定：推理请求量、上下文长度与服务冗余往往占比更大。"
+      ],
+      "limitations": [
+        "区域口径差异大，公开数据滞后；预测对 AI 采用速度高度敏感。"
+      ],
+      "difficulty": 1,
+      "status": "current",
+      "sourceType": "supplement",
+      "sources": [
+        {
+          "title": "Energy and AI (IEA Special Report)",
+          "url": "https://www.iea.org/reports/energy-and-ai",
+          "date": "2025-04-10"
+        }
+      ],
+      "tags": [
+        "前沿补充",
+        "治理",
+        "成本",
+        "关联第9讲"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "F-a2a",
+      "target": "F-agent-interop",
+      "type": "component",
+      "description": "A2A 是代理层的一个具体协议，承担互操作层里「智能体对智能体」那一半。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-genie3",
+      "target": "F-world-model",
+      "type": "belongs",
+      "description": "Genie 3 是「逐帧生成、可被动作干预」这一世界模型类别的公开系统实例。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-world-model",
+      "target": "F-spatial-intelligence",
+      "type": "applies",
+      "description": "世界模型被当作实现空间智能的核心构件：生成性、多模态、可交互三项能力都落在它身上。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-vla",
+      "target": "F-world-model",
+      "type": "complement",
+      "description": "世界模型提供可预演、可反事实扰动的环境，VLA 提供动作策略；前者训练后者，后者检验前者的一致性。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-genie3",
+      "target": "F-vla",
+      "type": "applies",
+      "description": "生成式环境被用于具身策略的长程任务训练与上线前安全测试，官方已接入 SIMA 智能体。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-alphafold3",
+      "target": "F-ai4science",
+      "type": "belongs",
+      "description": "代表「判别式预测」路线：直接输出结构，再用实验结构做判据。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-attribution-graph",
+      "target": "F-mech-interp",
+      "type": "component",
+      "description": "归因图是机制可解释性在「回路」这一层的具体方法，把特征连成可检查的计算路径。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-mech-interp",
+      "target": "F-ai4science",
+      "type": "complement",
+      "description": "可解释性可用于检查科学模型是否依赖了正确证据（如医学影像、基因组学），但这条线尚无系统评测。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-diffusion-lm",
+      "target": "F-omni-realtime",
+      "type": "contrast",
+      "description": "两者都在争低延迟：扩散语言模型靠并行去噪整段改写，实时交互靠流式自回归边说边出；目前实时系统选后者。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-ttt",
+      "target": "F-ai-energy",
+      "type": "tradeoff",
+      "description": "把训练搬进推理能换来长上下文记忆与个性化，代价是单次请求的算力与能耗上升。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-ai4science",
+      "target": "F-ai-energy",
+      "type": "mitigates",
+      "description": "IEA 报告指出 AI 可加速电池、光伏等能源技术研发，这部分减排潜力可能部分抵消数据中心带来的增量排放。",
+      "origin": "supplement"
+    },
+    {
+      "source": "F-vla",
+      "target": "F-agent-interop",
+      "type": "contrast",
+      "description": "同样叫「智能体」，第7讲的智能体用文本调工具、错误可回读；VLA 直接输出连续动作，错误发生在物理世界且不可撤回。",
+      "origin": "supplement"
+    }
+  ]
+}

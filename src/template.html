@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>AI 前沿知识图谱</title>
+<meta name="description" content="人工智能前沿课程十讲知识图谱：概念、方法、证据与风险的可交互全景。">
+<style>
+@@INLINE_CSS@@
+</style>
+</head>
+<body>
+<div class="app is-booting" id="app">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <div class="brand-text">
+        <h1>AI 前沿知识图谱</h1>
+        <p class="brand-sub">十讲课件 · 概念 · 方法 · 技术演进</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="search-input" class="search-input" type="search" autocomplete="off"
+             placeholder="搜索概念 / 方法 / 别名…（按 / 聚焦）"
+             aria-label="搜索节点" aria-controls="search-results" aria-expanded="false">
+      <button id="search-clear" class="icon-btn search-clear" type="button"
+              title="清空搜索" aria-label="清空搜索" hidden>×</button>
+      <div id="search-results" class="search-results" role="listbox"
+           aria-label="搜索结果" hidden></div>
+    </div>
+
+    <div class="topbar-right">
+      <div id="stats" class="stats" aria-live="polite"></div>
+      <div class="view-switch" role="tablist" aria-label="视图切换">
+        <button class="view-btn is-active" data-view="overview" role="tab"
+                aria-selected="true" title="显示全部节点与关系">全景</button>
+        <button class="view-btn" data-view="path" role="tab"
+                aria-selected="false" title="沿学习路径逐步学习">学习路径</button>
+        <button class="view-btn" data-view="evolution" role="tab"
+                aria-selected="false" title="按历史 / 当前 / 前沿观察技术演进">技术演进</button>
+      </div>
+      <button id="panel-toggle" class="icon-btn only-narrow" type="button"
+              title="显示 / 隐藏筛选面板" aria-label="显示或隐藏筛选面板">☰</button>
+    </div>
+  </header>
+
+  <!-- ===================== 主体 ===================== -->
+  <main class="stage">
+
+    <!-- 左侧筛选 -->
+    <aside id="sidebar" class="sidebar" aria-label="筛选与图例">
+      <div class="side-scroll">
+        <section class="panel">
+          <h3 class="panel-title">十讲筛选</h3>
+          <div id="filter-lectures" class="chips"></div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">节点类型</h3>
+          <div id="filter-types" class="chips"></div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">学习属性</h3>
+          <div id="filter-status" class="chips"></div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">难度</h3>
+          <div id="filter-difficulty" class="chips"></div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">显示选项</h3>
+          <label class="switch" title="历史节点只会被淡化，不会从数据中删除">
+            <input id="toggle-history" type="checkbox" checked>
+            <span>显示历史节点</span>
+          </label>
+          <label class="switch" title="开启后只保留当前选中节点的直连邻域">
+            <input id="toggle-neighborhood" type="checkbox">
+            <span>只看当前节点邻域</span>
+          </label>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">图例</h3>
+          <div id="legend-types" class="legend-list"></div>
+          <div id="legend-status" class="legend-list"></div>
+          <div id="legend-edges" class="legend-list"></div>
+        </section>
+      </div>
+
+      <div class="side-foot">
+        <button id="reset-view" class="primary-btn" type="button"
+                title="重置筛选、选中状态与画面缩放">重置视图</button>
+        <button id="fit-view" class="ghost-btn" type="button"
+                title="缩放到适合全部节点">适应屏幕</button>
+        <button id="sidebar-collapse" class="icon-btn side-collapse" type="button"
+                title="收起筛选栏" aria-label="收起筛选栏" aria-controls="sidebar">«</button>
+      </div>
+    </aside>
+
+    <!-- 画布 -->
+    <section class="canvas-wrap" aria-label="知识图谱画布区域">
+      <div class="nebula" aria-hidden="true"></div>
+      <canvas id="graph-canvas" tabindex="0"
+              aria-label="知识图谱画布：滚轮缩放，拖拽空白处平移，拖拽节点调整位置，点击节点查看详情"></canvas>
+      <!-- 动效覆盖层：只画脉冲 / 呼吸 / 路径流光，主画布保持按需重绘 -->
+      <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="canvas-overlay-top">
+        <button id="sidebar-expand" class="sidebar-expand" type="button"
+                title="展开筛选栏" aria-label="展开筛选栏" aria-controls="sidebar">» 筛选</button>
+        <div id="mode-hint" class="mode-hint" hidden></div>
+        <div id="focus-bar" class="focus-bar" hidden>
+          <span id="focus-label" class="focus-label"></span>
+          <button id="focus-clear" class="ghost-btn" type="button" title="清除聚焦并回到全景">回到全景</button>
+        </div>
+      </div>
+
+      <div id="graph-empty" class="graph-empty" hidden></div>
+      <div id="path-panel" class="path-panel" hidden></div>
+      <!-- 技术演进：多轨线性路线（数据里的 evolutions；无数据时回退到画布高亮） -->
+      <section id="evolution-board" class="evolution-board" aria-label="技术演进路线" hidden></section>
+      <div id="tooltip" class="tooltip" hidden></div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <div class="canvas-watermark" aria-hidden="true">
+        <span>滚轮缩放</span><span>拖拽平移</span><span>点击节点查看详情</span>
+      </div>
+    </section>
+
+    <!-- 右侧详情抽屉 -->
+    <aside id="drawer" class="drawer" aria-label="节点详情" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="drawer-head-text">
+          <h2 id="drawer-title" class="drawer-title">节点详情</h2>
+          <div id="drawer-sub" class="drawer-sub"></div>
+        </div>
+        <button id="drawer-expand" class="icon-btn" type="button"
+                title="切换宽屏阅读" aria-label="切换宽屏阅读" aria-pressed="false">⤢</button>
+        <button id="drawer-close" class="icon-btn" type="button"
+                title="关闭详情（Esc）" aria-label="关闭详情">×</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+  </main>
+</div>
+
+<noscript>
+  <div class="noscript">本知识图谱需要启用 JavaScript 才能渲染。</div>
+</noscript>
+
+<script id="knowledge-data" type="application/json">@@INLINE_DATA@@</script>
+<script>
+@@INLINE_JS@@
+</script>
+</body>
+</html>
